@@ -32,8 +32,9 @@ deploy:
   script:
     - which ssh-keyscan || (apt-get update -qq && apt-get install -y -qq openssh-client)
     - eval $(ssh-agent -s)
-    - chmod 400 "$SSH_PRIVATE_KEY"
-    - ssh-add "$SSH_PRIVATE_KEY"
+    - printf '%s\n' "$(cat "$SSH_PRIVATE_KEY")" > /tmp/deploy_key
+    - chmod 400 /tmp/deploy_key
+    - ssh-add /tmp/deploy_key
     - ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "
         docker login -u $NEXUS_USER -p $NEXUS_PASSWORD $NEXUS_REGISTRY &&
         docker pull $IMAGE_NAME:latest &&
