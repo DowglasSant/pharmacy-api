@@ -33,6 +33,9 @@ deploy:
     - which ssh-keyscan || (apt-get update -qq && apt-get install -y -qq openssh-client)
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > /tmp/deploy_key_$CI_JOB_ID
+    - echo "first line $(head -1 /tmp/deploy_key_$CI_JOB_ID)"
+    - echo "last line $(tail -1 /tmp/deploy_key_$CI_JOB_ID)"
+    - echo "lines $(wc -l < /tmp/deploy_key_$CI_JOB_ID)"
     - chmod 400 /tmp/deploy_key_$CI_JOB_ID
     - ssh-add /tmp/deploy_key_$CI_JOB_ID
     - ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "
