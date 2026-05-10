@@ -33,15 +33,21 @@ deploy:
     - which ssh-keyscan || (apt-get update -qq && apt-get install -y -qq openssh-client)
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > /tmp/deploy_key_$CI_JOB_ID
-    - echo "first line $(head -1 /tmp/deploy_key_$CI_JOB_ID)"
-    - echo "last line $(tail -1 /tmp/deploy_key_$CI_JOB_ID)"
-    - echo "lines $(wc -l < /tmp/deploy_key_$CI_JOB_ID)"
     - chmod 400 /tmp/deploy_key_$CI_JOB_ID
     - ssh-add /tmp/deploy_key_$CI_JOB_ID
     - ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "
         docker login -u $NEXUS_USER -p $NEXUS_PASSWORD $NEXUS_REGISTRY &&
         docker pull $IMAGE_NAME:latest &&
-        docker compose -f ~/pharmacy-api/docker-compose.yml up -d
+        docker stop pharmacy-api || true &&
+        docker rm pharmacy-api || true &&
+        docker run -d
+          --name pharmacy-api
+          --network \$(docker inspect postgres-homelab --format '{{range \$k, \$v := .NetworkSettings.Networks}}{{\$k}}{{end}}')
+          -p 8081:8080
+          -e DB_PASSWORD=$DB_PASSWORD
+          -e DB_HOST=postgres-homelab
+          --restart unless-stopped
+          $IMAGE_NAME:latest
       "
   only:
     - main
