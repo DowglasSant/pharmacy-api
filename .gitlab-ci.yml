@@ -32,7 +32,7 @@ deploy:
   script:
     - which ssh-keyscan || (apt-get update -qq && apt-get install -y -qq openssh-client)
     - eval $(ssh-agent -s)
-    - printf '%s\n' "$(cat "$SSH_PRIVATE_KEY")" > /tmp/deploy_key
+    - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > /tmp/deploy_key
     - chmod 400 /tmp/deploy_key
     - ssh-add /tmp/deploy_key
     - ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "
